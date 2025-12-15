@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Home Loan Fact Find (JSON)</title>
+<style>
+:root { --border:#ddd; --muted:#666; }
+body{font-family:system-ui,Arial,sans-serif;margin:24px;line-height:1.35}
+.card{border:1px solid var(--border);border-radius:14px;padding:16px;margin:14px 0}
+label{display:block;margin-top:10px}
+input,select,textarea{width:100%;padding:10px;margin-top:6px;border:1px solid #ccc;border-radius:10px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button{padding:10px 14px;border-radius:10px;border:1px solid #ccc;background:#f7f7f7;cursor:pointer;margin-top:10px}
+pre{background:#0b1020;color:#e9eefc;padding:14px;border-radius:12px;overflow:auto}
+small{color:var(--muted)}
+hr{border:none;border-top:1px solid #eee;margin:14px 0}
+.badge{display:inline-block;padding:3px 8px;border:1px solid #ccc;border-radius:999px;font-size:12px;margin-left:8px}
+.warning{background:#fff6e5;border:1px solid #ffd7a3;padding:12px;border-radius:12px}
+.header{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+
+
+<div class="header">
+  <div>
+    <h1>Home Loan Fact Find <span class="badge">v4.0</span></h1>
+    <small>Client form (Australia). Generates a JSON file you can upload to your broker workflow.</small>
+  </div>
+  <div>
+    <button onclick="buildJSON()">Generate JSON</button>
+    <button onclick="downloadJSON()">Download JSON</button>
+    <button onclick="copyJSON()">Copy JSON</button>
+    <button onclick="clearAll()">Clear</button>
+  </div>
+</div>
+
+<div class="warning">
+  <b>Privacy note:</b> This page stores your answers <b>only in this browser</b> (autosave). If you're on a shared computer, click <b>Clear</b> when finished.
+</div>
+
+<div class="card">
+<h2>Applicant 1</h2>
+<div class="row">
+<label>First name <input id="a1_first" data-save></label>
+<label>Last name <input id="a1_last" data-save></label>
+</div>
+<div class="row">
+<label>DOB (YYYY-MM-DD) <input id="a1_dob" placeholder="1985-06-14" data-save></label>
+<label>Mobile <input id="a1_mobile" placeholder="04xx xxx xxx" data-save></label>
+</div>
+<label>Email <input id="a1_email" type="email" data-save></label>
+<div class="row">
+<label>Residency status
+  <select id="a1_res" data-save>
+    <option>Australian Citizen</option>
+    <option>Permanent Resident</option>
+    <option>Temporary Resident</option>
+  </select>
+</label>
+<label>Marital status
+  <select id="a1_marital" data-save>
+    <option>Single</option>
+    <option>Married / De facto</option>
+    <option>Separated / Divorced</option>
+  </select>
+</label>
+</div>
+<div class="row">
+<label>Dependants <input id="a1_deps" type="number" min="0" max="10" value="0" data-save></label>
+<label>Australian tax resident?
+  <select id="a1_tax" data-save>
+    <option value="true">Yes</option>
+    <option value="false">No</option>
+  </select>
+</label>
+</div>
+</div>
+
+<div class="card">
+<h2>Address history (3+ years)</h2>
+<label>Street <input id="addr_street" data-save></label>
+<div class="row">
+<label>Suburb <input id="addr_suburb" data-save></label>
+<label>State
+  <select id="addr_state" data-save>
+    <option>NSW</option><option>VIC</option><option>QLD</option><option>SA</option><option>WA</option><option>TAS</option><option>ACT</option><option>NT</option>
+  </select>
+</label>
+</div>
+<div class="row">
+<label>Postcode <input id="addr_postcode" data-save></label>
+<label>Living status
+  <select id="living_status" data-save>
+    <option>Own</option><option>Rent</option><option>Living with family</option>
+  </select>
+</label>
+</div>
+<div class="row">
+<label>Years at address <input id="addr_years" type="number" min="0" max="99" value="0" data-save></label>
+<label>Months at address <input id="addr_months" type="number" min="0" max="11" value="0" data-save></label>
+</div>
+<label>Weekly rent (if renting) <input id="weekly_rent" type="number" min="0" step="0.01" data-save></label>
+
+<hr>
+<h3>Previous address (if current &lt; 3 years)</h3>
+<label>Street <input id="p1_street" data-save></label>
+<div class="row">
+<label>Suburb <input id="p1_suburb" data-save></label>
+<label>State <input id="p1_state" placeholder="NSW" data-save></label>
+</div>
+<div class="row">
+<label>Postcode <input id="p1_postcode" data-save></label>
+<label>Years <input id="p1_years" type="number" min="0" max="99" data-save></label>
+</div>
+<label>Months <input id="p1_months" type="number" min="0" max="11" data-save></label>
+</div>
+
+<div class="card">
+<h2>Employment &amp; income (Applicant 1)</h2>
+<label>Employment type
+  <select id="emp_type" data-save>
+    <option>PAYG – Full Time</option><option>PAYG – Part Time</option><option>PAYG – Casual</option>
+    <option>Contractor</option><option>Self-Employed</option><option>Not employed</option>
+  </select>
+</label>
+<label>Employer / Business name <input id="emp_name" data-save></label>
+<div class="row">
+<label>Job title <input id="job_title" data-save></label>
+<label>Start (MM/YYYY) <input id="emp_start" placeholder="03/2021" data-save></label>
+</div>
+
+<h3>Income (annual, gross)</h3>
+<div class="row">
+<label>Base salary ($) <input id="inc_base" type="number" min="0" step="0.01" data-save></label>
+<label>Overtime ($) <input id="inc_ot" type="number" min="0" step="0.01" data-save></label>
+</div>
+<div class="row">
+<label>Bonus/Commission ($) <input id="inc_bonus" type="number" min="0" step="0.01" data-save></label>
+<label>Allowances ($) <input id="inc_allow" type="number" min="0" step="0.01" data-save></label>
+</div>
+<div class="row">
+<label>Rental income ($) <input id="inc_rent" type="number" min="0" step="0.01" data-save></label>
+<label>Other income ($) <input id="inc_other" type="number" min="0" step="0.01" data-save></label>
+</div>
+
+<h3>Self-employed (if applicable)</h3>
+<div class="row">
+<label>ABN <input id="abn" data-save></label>
+<label>Years trading <input id="years_trading" type="number" min="0" max="99" data-save></label>
+</div>
+<div class="row">
+<label>Months trading <input id="months_trading" type="number" min="0" max="11" data-save></label>
+<label>Income last FY ($) <input id="inc_lastfy" type="number" min="0" step="0.01" data-save></label>
+</div>
+<label>Income previous FY ($) <input id="inc_prevfy" type="number" min="0" step="0.01" data-save></label>
+</div>
+
+<div class="card">
+<h2>Assets (up to 3)</h2>
+<div id="assets"></div>
+</div>
+
+<div class="card">
+<h2>Liabilities (up to 3)</h2>
+<div id="liabs"></div>
+</div>
+
+<div class="card">
+<h2>Living expenses</h2>
+<label>Total monthly living expenses (excluding debts) $
+  <input id="living_monthly" type="number" min="0" step="0.01" data-save>
+</label>
+</div>
+
+<div class="card">
+<h2>Credit conduct</h2>
+<label>Are you aware of any defaults, judgments or bankruptcy?
+  <select id="adverse" data-save>
+    <option value="false">No</option>
+    <option value="true">Yes</option>
+  </select>
+</label>
+<label>If yes, provide details <textarea id="adverse_details" rows="3" data-save></textarea></label>
+</div>
+
+<div class="card">
+<h2>Loan requirements</h2>
+<div class="row">
+<label>Purpose
+  <select id="loan_purpose" data-save>
+    <option>Purchase</option><option>Refinance</option><option>Construction</option><option>Equity release</option>
+  </select>
+</label>
+<label>Occupancy
+  <select id="occupancy" data-save>
+    <option>Owner-occupied</option><option>Investment</option>
+  </select>
+</label>
+</div>
+<label>Property address (if known) <input id="prop_address" placeholder="Street, suburb, state, postcode" data-save></label>
+<div class="row">
+<label>Property type <input id="property_type" placeholder="House / Unit / Land / etc." data-save></label>
+<label>Preferred loan type
+  <select id="loan_type" data-save>
+    <option>Variable</option><option>Fixed</option><option>Split</option>
+  </select>
+</label>
+</div>
+<div class="row">
+<label>Estimated value/price ($) <input id="est_value" type="number" min="0" step="0.01" data-save></label>
+<label>Loan amount required ($) <input id="loan_amt" type="number" min="0" step="0.01" data-save></label>
+</div>
+<div class="row">
+<label>Purchase date (DD/MM/YYYY) (optional) <input id="purchase_date" placeholder="e.g., 31/01/2026" data-save></label>
+<label>Refinance reason (if refinancing) <input id="refi_reason" placeholder="e.g., rate reduction, debt consolidation" data-save></label>
+</div>
+</div>
+
+<div class="card">
+<h2>Existing properties summary</h2>
+<label>How many properties do you currently own? <input id="num_props" type="number" min="0" max="50" value="0" data-save></label>
+<div id="props_list"></div>
+<small>If you own multiple properties, list up to 3 below (optional).</small>
+</div>
+
+<div class="card">
+<h2>Consent</h2>
+<label><input id="decl" type="checkbox" data-save> I declare the information is true and correct.</label>
+<label><input id="consent" type="checkbox" data-save> I consent to my information being processed for the purpose of arranging credit.</label>
+<div class="row">
+<label>Applicant 1 signed name <input id="sig_name" data-save></label>
+<label>Signed date (DD/MM/YYYY) <input id="sig_date" placeholder="15/12/2025" data-save></label>
+</div>
+</div>
+
+<h2>JSON output</h2>
+<pre id="out">{}</pre>
+
+
+<script>
+
+const STORAGE_KEY = "factfind_master_v4.0_autosave";
+
+function makeAssetRow(i){
+  return `
+  <div class="card" style="margin:10px 0">
+    <div class="row">
+      <label>Asset type <input id="asset_type_${i}" data-save placeholder="Savings / Property / Super"></label>
+      <label>Owner
+        <select id="asset_owner_${i}" data-save><option>Applicant 1</option><option>Applicant 2</option><option>Joint</option></select>
+      </label>
+    </div>
+    <label>Description <input id="asset_desc_${i}" data-save placeholder="e.g., CBA savings / 12 Smith St"></label>
+    <label>Estimated value ($) <input id="asset_value_${i}" data-save type="number" min="0" step="0.01"></label>
+  </div>`;
+}
+function makeLiabRow(i){
+  return `
+  <div class="card" style="margin:10px 0">
+    <div class="row">
+      <label>Liability type <input id="liab_type_${i}" data-save placeholder="Credit Card / Home Loan / HECS"></label>
+      <label>Owner
+        <select id="liab_owner_${i}" data-save><option>Applicant 1</option><option>Applicant 2</option><option>Joint</option></select>
+      </label>
+    </div>
+    <label>Lender <input id="liab_lender_${i}" data-save placeholder="e.g., ANZ"></label>
+    <div class="row">
+      <label>Limit ($) <input id="liab_limit_${i}" data-save type="number" min="0" step="0.01"></label>
+      <label>Balance ($) <input id="liab_balance_${i}" data-save type="number" min="0" step="0.01"></label>
+    </div>
+    <label>Monthly repayment ($) <input id="liab_repay_${i}" data-save type="number" min="0" step="0.01"></label>
+  </div>`;
+}
+function makePropRow(i){
+  return `
+  <div class="card" style="margin:10px 0">
+    <label>Property ${i} address <input id="prop_addr_${i}" data-save placeholder="Street, suburb, state"></label>
+    <div class="row">
+      <label>Occupancy <input id="prop_occ_${i}" data-save placeholder="Owner-occupied / Investment"></label>
+      <label>Estimated value ($) <input id="prop_val_${i}" data-save type="number" min="0" step="0.01"></label>
+    </div>
+    <label>Loan balance ($) <input id="prop_loan_${i}" data-save type="number" min="0" step="0.01"></label>
+  </div>`;
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  document.getElementById('assets').innerHTML = [1,2,3].map(makeAssetRow).join('');
+  document.getElementById('liabs').innerHTML = [1,2,3].map(makeLiabRow).join('');
+  document.getElementById('props_list').innerHTML = [1,2,3].map(makePropRow).join('');
+
+  // Restore autosave
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+    if (saved) {
+      for (const [id, val] of Object.entries(saved)) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        if (el.type === "checkbox") el.checked = !!val;
+        else el.value = val;
+      }
+    }
+  } catch(e) {}
+
+  // Attach autosave listeners
+  document.querySelectorAll("[data-save]").forEach(el => {
+    el.addEventListener("input", autosave);
+    el.addEventListener("change", autosave);
+  });
+});
+
+function autosave(){
+  const data={};
+  document.querySelectorAll("[data-save]").forEach(el => {
+    if (!el.id) return;
+    data[el.id] = (el.type === "checkbox") ? el.checked : el.value;
+  });
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
+
+function clearAll(){
+  if (!confirm("Clear all fields on this device?")) return;
+  localStorage.removeItem(STORAGE_KEY);
+  location.reload();
+}
+
+let lastObj=null;
+
+function validateBasic(){
+  const missing=[];
+  const req=[["a1_first","First name"],["a1_last","Last name"],["a1_dob","DOB"],["a1_res","Residency status"],
+             ["addr_street","Street"],["addr_suburb","Suburb"],["addr_state","State"],["addr_postcode","Postcode"],
+             ["emp_type","Employment type"],["living_monthly","Living expenses"]];
+  for (const [id, label] of req){
+    const el=document.getElementById(id);
+    const v = el?.value?.toString().trim();
+    if (!v) missing.push(label);
+  }
+  // Consent checkboxes
+  if (!document.getElementById("decl").checked) missing.push("Declaration checkbox");
+  if (!document.getElementById("consent").checked) missing.push("Consent checkbox");
+
+  const dob = document.getElementById("a1_dob").value.trim();
+  if (dob && !/^\d{4}-\d{2}-\d{2}$/.test(dob)) missing.push("DOB format (YYYY-MM-DD)");
+
+  return missing;
+}
+
+function buildJSON(){
+  const missing = validateBasic();
+  if (missing.length) {
+    alert("Please complete: \n- " + missing.join("\n- "));
+    return;
+  }
+
+  const assets=[];
+  for (let i=1;i<=3;i++) {
+    const t=document.getElementById(`asset_type_${i}`).value.trim();
+    const v=document.getElementById(`asset_value_${i}`).value;
+    if (!t && !v) continue;
+    assets.push({
+      asset_type:t,
+      description:document.getElementById(`asset_desc_${i}`).value || "",
+      owner:document.getElementById(`asset_owner_${i}`).value,
+      estimated_value:Number(v||0)
+    });
+  }
+
+  const liabilities=[];
+  for (let i=1;i<=3;i++) {
+    const t=document.getElementById(`liab_type_${i}`).value.trim();
+    const l=document.getElementById(`liab_lender_${i}`).value.trim();
+    const any = t || l || document.getElementById(`liab_balance_${i}`).value || document.getElementById(`liab_limit_${i}`).value || document.getElementById(`liab_repay_${i}`).value;
+    if (!any) continue;
+    liabilities.push({
+      liability_type:t,
+      lender:l,
+      owner:document.getElementById(`liab_owner_${i}`).value,
+      limit:Number(document.getElementById(`liab_limit_${i}`).value||0),
+      balance:Number(document.getElementById(`liab_balance_${i}`).value||0),
+      monthly_repayment:Number(document.getElementById(`liab_repay_${i}`).value||0)
+    });
+  }
+
+  const numOwned=parseInt(document.getElementById('num_props').value||"0",10);
+  const props=[];
+  for (let i=1;i<=3;i++) {
+    const a=document.getElementById(`prop_addr_${i}`).value.trim();
+    const any=a || document.getElementById(`prop_val_${i}`).value || document.getElementById(`prop_loan_${i}`).value || document.getElementById(`prop_occ_${i}`).value.trim();
+    if (!any) continue;
+    props.push({
+      address:a,
+      occupancy:document.getElementById(`prop_occ_${i}`).value||"",
+      estimated_value:Number(document.getElementById(`prop_val_${i}`).value||0),
+      loan_balance:Number(document.getElementById(`prop_loan_${i}`).value||0)
+    });
+  }
+
+  lastObj = {
+    metadata:{version:"4.0",captured_at:new Date().toISOString(),source:"online_form"},
+    applicants:[{ 
+      first_name:document.getElementById('a1_first').value||"",
+      last_name:document.getElementById('a1_last').value||"",
+      dob:document.getElementById('a1_dob').value||"",
+      mobile:document.getElementById('a1_mobile').value||"",
+      email:document.getElementById('a1_email').value||"",
+      residency_status:document.getElementById('a1_res').value||"",
+      marital_status:document.getElementById('a1_marital').value||"",
+      dependants:parseInt(document.getElementById('a1_deps').value||"0",10),
+      tax_resident_au:(document.getElementById('a1_tax').value==="true")
+    }],
+    address_history:{
+      current:{
+        street:document.getElementById('addr_street').value||"",
+        suburb:document.getElementById('addr_suburb').value||"",
+        state:document.getElementById('addr_state').value||"",
+        postcode:document.getElementById('addr_postcode').value||"",
+        years_at_address:parseInt(document.getElementById('addr_years').value||"0",10),
+        months_at_address:parseInt(document.getElementById('addr_months').value||"0",10),
+        living_status:document.getElementById('living_status').value||"",
+        weekly_rent:Number(document.getElementById('weekly_rent').value||0)
+      },
+      previous:(document.getElementById('p1_street').value||document.getElementById('p1_suburb').value||document.getElementById('p1_postcode').value)?[{ 
+        street:document.getElementById('p1_street').value||"",
+        suburb:document.getElementById('p1_suburb').value||"",
+        state:document.getElementById('p1_state').value||"",
+        postcode:document.getElementById('p1_postcode').value||"",
+        years_at_address:parseInt(document.getElementById('p1_years').value||"0",10),
+        months_at_address:parseInt(document.getElementById('p1_months').value||"0",10)
+      }]:[]
+    },
+    employment:{
+      employment_type:document.getElementById('emp_type').value||"",
+      employer_name:document.getElementById('emp_name').value||"",
+      job_title:document.getElementById('job_title').value||"",
+      start_month:document.getElementById('emp_start').value||"",
+      income_components:{
+        base_salary:Number(document.getElementById('inc_base').value||0),
+        overtime:Number(document.getElementById('inc_ot').value||0),
+        bonus_commission:Number(document.getElementById('inc_bonus').value||0),
+        allowances:Number(document.getElementById('inc_allow').value||0),
+        rental_income:Number(document.getElementById('inc_rent').value||0),
+        other_income:Number(document.getElementById('inc_other').value||0),
+      },
+      self_employed:{
+        business_name:document.getElementById('emp_name').value||"",
+        abn:document.getElementById('abn').value||"",
+        years_trading:parseInt(document.getElementById('years_trading').value||"0",10),
+        months_trading:parseInt(document.getElementById('months_trading').value||"0",10),
+        income_last_fy:Number(document.getElementById('inc_lastfy').value||0),
+        income_prev_fy:Number(document.getElementById('inc_prevfy').value||0)
+      }
+    },
+    assets:assets,
+    liabilities:liabilities,
+    living_expenses:{monthly_living_expenses_excl_debts:Number(document.getElementById('living_monthly').value||0)},
+    credit_conduct:{
+      aware_of_adverse_credit:(document.getElementById('adverse').value==="true"),
+      details_if_yes:document.getElementById('adverse_details').value||""
+    },
+    loan_requirements:{
+      purpose:document.getElementById('loan_purpose').value||"",
+      property_occupancy:document.getElementById('occupancy').value||"",
+      property_type:document.getElementById('property_type').value||"",
+      property_address:document.getElementById('prop_address').value||"",
+      purchase_date:document.getElementById('purchase_date').value||"",
+      refinance_reason:document.getElementById('refi_reason').value||"",
+      estimated_value_or_price:Number(document.getElementById('est_value').value||0),
+      loan_amount_required:Number(document.getElementById('loan_amt').value||0),
+      preferred_loan_type:document.getElementById('loan_type').value||""
+    },
+    existing_properties:{ number_owned:numOwned, properties:props },
+    documents:{},
+    consent:{
+      declaration_acknowledged:document.getElementById('decl').checked,
+      consent_to_process:document.getElementById('consent').checked,
+      applicant_1_signed_name:document.getElementById('sig_name').value||"",
+      applicant_1_signed_date:document.getElementById('sig_date').value||""
+    }
+  };
+
+  document.getElementById('out').textContent = JSON.stringify(lastObj, null, 2);
+  return lastObj;
+}
+
+function downloadJSON() {
+  if (!lastObj) buildJSON();
+  if (!lastObj) return;
+  const nameSafe = (lastObj.applicants?.[0]?.last_name || "client").toLowerCase().replace(/[^a-z0-9]+/g,"-");
+  const stamp = new Date().toISOString().slice(0,10);
+  const filename = `fact-find-${nameSafe}-${stamp}.json`;
+  const blob = new Blob([JSON.stringify(lastObj, null, 2)], {type: "application/json"});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+}
+
+async function copyJSON(){
+  if (!lastObj) buildJSON();
+  if (!lastObj) return;
+  await navigator.clipboard.writeText(JSON.stringify(lastObj, null, 2));
+  alert("JSON copied");
+}
+
+
+</script>
+</body>
+</html>
